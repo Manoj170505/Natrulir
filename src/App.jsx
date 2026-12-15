@@ -2,23 +2,29 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProductGrid from './components/ProductGrid';
-import FeatureShowcase from './components/FeatureShowcase';
 import GalleryAndReviews from './components/GalleryAndReviews';
 import CartDrawer from './components/CartDrawer';
 import ProductModal from './components/ProductModal';
 import CheckoutModal from './components/CheckoutModal';
 import OrderTrackerModal from './components/OrderTrackerModal';
 import Footer from './components/Footer';
-import { fetchProducts } from './api';
+import WhatsAppWidget from './components/WhatsAppWidget';
+import { fetchProducts, fetchCategories, fetchStoreSettings } from './api';
 
 export default function App() {
+  const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [storeSettings, setStoreSettings] = useState({ deliveryCharge: 50, freeDeliveryThreshold: 499 });
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState('All');
+
+  // Page-to-Page navigation state ('home' | 'category' | 'gallery' | 'blogs' | 'search')
+  const [activePage, setActivePage] = useState('home');
+  const [activeCategory, setActiveCategory] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('default');
 
-  // Cart state persisted to localStorage
+  // Cart persisted to localStorage
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem('natrulir_cart');
@@ -28,7 +34,7 @@ export default function App() {
     }
   });
 
-  // Modals state
+  // Modals
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isTrackerOpen, setIsTrackerOpen] = useState(false);
@@ -41,7 +47,6 @@ export default function App() {
     total: 0
   });
 
-  // Save cart to localStorage
   useEffect(() => {
     try {
       localStorage.setItem('natrulir_cart', JSON.stringify(cart));
@@ -50,32 +55,76 @@ export default function App() {
     }
   }, [cart]);
 
-  // Load products from backend
-  const loadProducts = async () => {
-    setLoading(true);
-    const data = await fetchProducts({
-      category: activeCategory,
-      search: searchTerm,
-      sort: sortBy
-    });
-    setProducts(data);
-    setLoading(false);
-  };
+  useEffect(() => {
+    const init = async () => {
+      const [cats, featured, settings] = await Promise.all([
+        fetchCategories(),
+        fetchProducts({ featured: true }),
+        fetchStoreSettings()
+      ]);
+      setCategories(cats);
+      setFeaturedProducts(featured);
+      if (settings) setStoreSettings(settings);
+      if (cats.length > 0 && !activeCategory) {
+        setActiveCategory(cats[0].name);
+      }
+    };
+    init();
+  }, []);
 
   useEffect(() => {
+    const loadProducts = async () => {
+      if (activePage !== 'category' && activePage !== 'search') return;
+      setLoading(true);
+      const data = await fetchProducts({
+        category: activePage === 'search' ? 'All' : activeCategory || 'All',
+        search: searchTerm,
+        sort: sortBy
+      });
+      setProducts(data);
+      setLoading(false);
+    };
     loadProducts();
-  }, [activeCategory, searchTerm, sortBy]);
+  }, [activePage, activeCategory, searchTerm, sortBy]);
 
-  // Cart actions
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      setActivePage('search');
+    } else if (activePage === 'search') {
+      setActivePage(activeCategory ? 'category' : 'home');
+    }
+  }, [searchTerm]);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavigateHome = () => {
+    setSearchTerm('');
+    setActivePage('home');
+    scrollToTop();
+  };
+
+  const handleNavigateCategory = (categoryName) => {
+    setSearchTerm('');
+    setActiveCategory(categoryName);
+    setActivePage('category');
+    scrollToTop();
+  };
+
+  const handleNavigatePage = (pageName) => {
+    setSearchTerm('');
+    setActivePage(pageName);
+    scrollToTop();
+  };
+
   const handleAddToCart = (product) => {
     const qty = product.quantity || 1;
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + qty }
-            : item
+          item.id === product.id ? { ...item, quantity: item.quantity + qty } : item
         );
       }
       return [...prev, { ...product, quantity: qty }];
@@ -84,12 +133,10 @@ export default function App() {
 
   const handleUpdateQuantity = (productId, newQuantity) => {
     if (newQuantity <= 0) {
-      handleRemoveFromCart(productId);
+      setCart((prev) => prev.filter((item) => item.id !== productId));
     } else {
       setCart((prev) =>
-        prev.map((item) =>
-          item.id === productId ? { ...item, quantity: newQuantity } : item
-        )
+        prev.map((item) => (item.id === productId ? { ...item, quantity: newQuantity } : item))
       );
     }
   };
@@ -102,31 +149,15 @@ export default function App() {
     setCart([]);
   };
 
-  // Trigger checkout from Cart Drawer
   const handleProceedToCheckout = (summary) => {
     setCheckoutSummary(summary);
     setIsCheckoutOpen(true);
   };
 
-  // Scroll to shop
-  const handleScrollToShop = () => {
-    const shopEl = document.getElementById('shop');
-    if (shopEl) {
-      shopEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleSelectCategory = (cat) => {
-    setActiveCategory(cat);
-    handleScrollToShop();
-  };
-
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-[#F7F5EE] text-[#1A241B] flex flex-col font-sans">
-      
-      {/* Navigation */}
+    <div className="min-h-screen bg-white text-[#181c18] flex flex-col font-sans">
       <Navbar
         cartCount={cartTotalItems}
         onOpenCart={() => setIsCartOpen(true)}
@@ -136,51 +167,65 @@ export default function App() {
           setTrackerInitialId('');
           setIsTrackerOpen(true);
         }}
+        categories={categories}
+        activePage={activePage}
         activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
-        onCategorySelect={handleSelectCategory}
+        onNavigateHome={handleNavigateHome}
+        onNavigateCategory={handleNavigateCategory}
+        onNavigatePage={handleNavigatePage}
+        onSearchSubmit={() => {
+          if (searchTerm.trim()) setActivePage('search');
+        }}
       />
 
-      {/* Main Content */}
       <main className="flex-grow">
-        
-        {/* Hero Section */}
-        <Hero
-          onShopClick={handleScrollToShop}
-          onSelectCategory={handleSelectCategory}
-        />
+        {activePage === 'home' && (
+          <Hero
+            categories={categories}
+            featuredProducts={featuredProducts}
+            onSelectCategory={handleNavigateCategory}
+            onQuickView={(p) => setSelectedProduct(p)}
+            onNavigatePage={handleNavigatePage}
+          />
+        )}
 
-        {/* Product Catalog Grid (matching user screenshot) */}
-        <ProductGrid
-          products={products}
-          loading={loading}
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-          onAddToCart={handleAddToCart}
-          onQuickView={(p) => setSelectedProduct(p)}
-          searchTerm={searchTerm}
-        />
+        {(activePage === 'category' || activePage === 'search') && (
+          <ProductGrid
+            products={products}
+            loading={loading}
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelectCategory={handleNavigateCategory}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            onAddToCart={handleAddToCart}
+            onQuickView={(p) => setSelectedProduct(p)}
+            searchTerm={searchTerm}
+            onClearSearch={() => setSearchTerm('')}
+            onBackHome={handleNavigateHome}
+          />
+        )}
 
-        {/* Bestseller & New Arrival Feature Showcase */}
-        <FeatureShowcase onShopCategory={handleSelectCategory} />
-
-        {/* Gallery & Reviews */}
-        <GalleryAndReviews />
-
+        {(activePage === 'gallery' || activePage === 'blogs') && (
+          <GalleryAndReviews
+            initialTab={activePage === 'blogs' ? 'Blogs' : 'Gallery'}
+            onNavigatePage={handleNavigatePage}
+          />
+        )}
       </main>
 
-      {/* Footer */}
       <Footer
-        onSelectCategory={handleSelectCategory}
+        categories={categories}
+        onSelectCategory={handleNavigateCategory}
         onOpenTracker={() => {
           setTrackerInitialId('');
           setIsTrackerOpen(true);
         }}
+        onNavigatePage={handleNavigatePage}
       />
 
-      {/* Slide-over Cart Drawer */}
+      <WhatsAppWidget />
+
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -188,9 +233,9 @@ export default function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveFromCart}
         onProceedToCheckout={handleProceedToCheckout}
+        storeSettings={storeSettings}
       />
 
-      {/* Product Details & Nutrition Modal */}
       <ProductModal
         product={selectedProduct}
         isOpen={!!selectedProduct}
@@ -198,7 +243,6 @@ export default function App() {
         onAddToCart={handleAddToCart}
       />
 
-      {/* Checkout Modal */}
       <CheckoutModal
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
@@ -211,13 +255,11 @@ export default function App() {
         }}
       />
 
-      {/* Order Tracker Modal */}
       <OrderTrackerModal
         isOpen={isTrackerOpen}
         onClose={() => setIsTrackerOpen(false)}
         initialOrderNumber={trackerInitialId}
       />
-
     </div>
   );
 }

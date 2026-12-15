@@ -52,3 +52,40 @@ export const getOrderDetails = async (orderIdOrNumber) => {
   }
   return await res.json();
 };
+
+export const fetchCategories = async () => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/categories`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data = await res.json();
+    return data.data || [];
+  } catch (err) {
+    console.error('API Error fetchCategories:', err);
+    return [];
+  }
+};
+
+export const fetchInsights = async (type = 'All') => {
+  try {
+    const query = type && type !== 'All' ? `?type=${encodeURIComponent(type)}` : '';
+    const res = await fetch(`${API_BASE_URL}/insights${query}`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data = await res.json();
+    return data.data || [];
+  } catch (err) {
+    console.error('API Error fetchInsights:', err);
+    return [];
+  }
+};
+
+export const fetchStoreSettings = async () => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/settings`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data = await res.json();
+    return data.data;
+  } catch (err) {
+    console.error('API Error fetchStoreSettings:', err);
+    return null;
+  }
+};

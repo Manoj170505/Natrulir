@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { ShoppingBag, Search, Leaf, Truck, Heart, LayoutDashboard, Menu, X } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ShoppingBag, Search, ChevronDown, Menu, X, ArrowRight, LayoutDashboard, Truck } from 'lucide-react';
+import logoIcon from '../assets/logo-icon.png';
+import logoWordmark from '../assets/logo-wordmark.png';
 
 export default function Navbar({
   cartCount,
@@ -7,203 +9,365 @@ export default function Navbar({
   searchTerm,
   setSearchTerm,
   onOpenTracker,
+  categories = [],
+  activePage,
   activeCategory,
-  setActiveCategory,
-  onCategorySelect
+  onNavigateHome,
+  onNavigateCategory,
+  onNavigatePage,
+  onSearchSubmit
 }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [insightsOpen, setInsightsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const moreRef = useRef(null);
+  const insightsRef = useRef(null);
+
+  const prioritizedCategories = categories.filter((c) => c.isPrioritized);
+  const moreCategories = categories.filter((c) => !c.isPrioritized);
+
+  const moreMicrogreens = moreCategories.filter((c) => (c.segment || 'Microgreens') === 'Microgreens');
+  const moreFoodProducts = moreCategories.filter((c) => c.segment === 'Food Products');
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
+      if (insightsRef.current && !insightsRef.current.contains(e.target)) setInsightsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleCategoryClick = (categoryName) => {
+    setMoreOpen(false);
+    setInsightsOpen(false);
+    setMobileMenuOpen(false);
+    onNavigateCategory(categoryName);
+  };
+
+  const isHome = activePage === 'home';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F7F5EE]/90 backdrop-blur-md border-b border-[#E5E0D0] transition-all">
-      {/* Top micro announcement bar */}
-      <div className="bg-[#1E3A27] text-[#E8F0EA] text-xs py-1.5 px-4 text-center flex justify-center items-center gap-3">
-        <span className="inline-flex items-center gap-1 font-medium">
-          <Leaf className="w-3.5 h-3.5 text-[#A3D977]" />
-          Harvested Daily & Delivered Live To Your Doorstep
-        </span>
-        <span className="hidden md:inline text-white/40">•</span>
-        <span className="hidden md:inline text-emerald-200">
-          Use code <span className="font-bold tracking-wider text-[#A3D977] bg-white/10 px-1.5 py-0.5 rounded">GREEN10</span> for 10% OFF
-        </span>
-        <a 
-          href="http://localhost:5174" 
-          target="_blank" 
-          rel="noreferrer"
-          className="ml-auto text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-2 py-0.5 rounded flex items-center gap-1 transition"
-        >
-          <LayoutDashboard className="w-3 h-3" /> Admin Portal
-        </a>
-      </div>
-
-      {/* Main Navbar */}
+    <header
+      className={`${
+        isHome
+          ? 'fixed top-0 left-0 right-0 bg-[#181c18]/70'
+          : 'sticky top-0 bg-[#181c18]/95'
+      } z-40 backdrop-blur-md border-b border-white/15 transition-colors`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-4">
-          
-          {/* Logo */}
-          <div className="flex items-center gap-8">
-            <a href="#" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-full bg-[#1E3A27] text-[#A3D977] flex items-center justify-center shadow-md group-hover:scale-105 transition">
-                <Leaf className="w-5 h-5 fill-current" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-serif text-2xl font-bold tracking-tight text-[#1E3A27] leading-none">
-                  Natrulir <span className="text-[#6BA57A] italic font-normal text-xl">Greens</span>
-                </span>
-                <span className="text-[10px] tracking-widest uppercase font-semibold text-[#8C7754] mt-0.5">
-                  Living Microgreens
-                </span>
-              </div>
-            </a>
+        <div className="flex items-center justify-between h-16 gap-4">
+          {/* Left: Uploaded Logo Icon + Wordmark + Nav Links */}
+          <div className="flex items-center gap-6 lg:gap-8">
+            <button
+              onClick={onNavigateHome}
+              className="flex items-center gap-2 shrink-0 focus:outline-none"
+              aria-label="Natrulir Home"
+            >
+              <img src={logoIcon} alt="Natrulir emblem" className="h-8 w-8 object-contain" />
+              <img src={logoWordmark} alt="Natrulir" className="h-6 w-auto object-contain" />
+            </button>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#2B332C]">
-              <button 
-                onClick={() => { setActiveCategory('All'); onCategorySelect && onCategorySelect('All'); }}
-                className={`hover:text-[#1E3A27] transition-colors py-1 ${activeCategory === 'All' ? 'text-[#1E3A27] font-semibold border-b-2 border-[#1E3A27]' : ''}`}
+            <nav className="hidden lg:flex items-center gap-1 text-[13px] font-medium text-white/90">
+              <button
+                onClick={onNavigateHome}
+                className={`px-3.5 py-2 transition ${
+                  isHome ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
+                }`}
               >
-                Shop All
+                Home
               </button>
-              <button 
-                onClick={() => { setActiveCategory('Live Microgreens'); onCategorySelect && onCategorySelect('Live Microgreens'); }}
-                className={`hover:text-[#1E3A27] transition-colors py-1 ${activeCategory === 'Live Microgreens' ? 'text-[#1E3A27] font-semibold border-b-2 border-[#1E3A27]' : ''}`}
-              >
-                Live Trays
-              </button>
-              <button 
-                onClick={() => { setActiveCategory('Grow Kits'); onCategorySelect && onCategorySelect('Grow Kits'); }}
-                className={`hover:text-[#1E3A27] transition-colors py-1 ${activeCategory === 'Grow Kits' ? 'text-[#1E3A27] font-semibold border-b-2 border-[#1E3A27]' : ''}`}
-              >
-                Grow Kits
-              </button>
-              <button 
-                onClick={() => { setActiveCategory('Organic Seeds'); onCategorySelect && onCategorySelect('Organic Seeds'); }}
-                className={`hover:text-[#1E3A27] transition-colors py-1 ${activeCategory === 'Organic Seeds' ? 'text-[#1E3A27] font-semibold border-b-2 border-[#1E3A27]' : ''}`}
-              >
-                Seeds & Sprouting
-              </button>
-              <a 
-                href="#benefits" 
-                className="hover:text-[#1E3A27] transition-colors py-1"
-              >
-                Nutrition Benefits
-              </a>
-              <a 
-                href="#gallery" 
-                className="hover:text-[#1E3A27] transition-colors py-1"
-              >
-                Gallery
-              </a>
+
+              {prioritizedCategories.map((cat) => {
+                const isCurrent = activePage === 'category' && activeCategory === cat.name;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => handleCategoryClick(cat.name)}
+                    className={`px-3 py-2 whitespace-nowrap transition ${
+                      isCurrent ? 'bg-white/15 text-white' : 'hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+
+              {moreCategories.length > 0 && (
+                <div className="relative" ref={moreRef}>
+                  <button
+                    onClick={() => {
+                      setMoreOpen(!moreOpen);
+                      setInsightsOpen(false);
+                    }}
+                    className={`flex items-center gap-1.5 px-3 py-2 whitespace-nowrap transition ${
+                      activePage === 'category' && moreCategories.some((c) => c.name === activeCategory)
+                        ? 'bg-white/15 text-white'
+                        : 'hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <span>More Categories</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {moreOpen && (
+                    <div className="absolute left-0 top-full mt-2 w-80 bg-white border border-neutral-300 shadow-2xl z-50 max-h-[75vh] overflow-y-auto text-[#181c18]">
+                      {moreMicrogreens.length > 0 && (
+                        <div>
+                          <div className="px-4 py-2 bg-neutral-100 border-b border-neutral-200 text-[10px] uppercase tracking-[0.2em] font-bold text-[#3e8914]">
+                            Microgreens ({moreMicrogreens.length})
+                          </div>
+                          <div className="divide-y divide-neutral-200">
+                            {moreMicrogreens.map((cat) => (
+                              <button
+                                key={cat.id}
+                                onClick={() => handleCategoryClick(cat.name)}
+                                className={`w-full text-left px-4 py-2.5 flex items-center justify-between transition-colors ${
+                                  activePage === 'category' && activeCategory === cat.name
+                                    ? 'bg-neutral-100'
+                                    : 'hover:bg-neutral-50'
+                                }`}
+                              >
+                                <div>
+                                  <div className="text-xs font-bold tracking-wider uppercase">{cat.name}</div>
+                                  <div className="text-[10px] text-neutral-500">{cat.productCount || 0} items</div>
+                                </div>
+                                <ArrowRight className="w-3.5 h-3.5 text-[#3e8914]" />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {moreFoodProducts.length > 0 && (
+                        <div>
+                          <div className="px-4 py-2 bg-neutral-100 border-y border-neutral-200 text-[10px] uppercase tracking-[0.2em] font-bold text-[#3e8914]">
+                            Food Products ({moreFoodProducts.length})
+                          </div>
+                          <div className="divide-y divide-neutral-200">
+                            {moreFoodProducts.map((cat) => (
+                              <button
+                                key={cat.id}
+                                onClick={() => handleCategoryClick(cat.name)}
+                                className={`w-full text-left px-4 py-2.5 flex items-center justify-between transition-colors ${
+                                  activePage === 'category' && activeCategory === cat.name
+                                    ? 'bg-neutral-100'
+                                    : 'hover:bg-neutral-50'
+                                }`}
+                              >
+                                <div>
+                                  <div className="text-xs font-bold tracking-wider uppercase">{cat.name}</div>
+                                  <div className="text-[10px] text-neutral-500">{cat.productCount || 0} items</div>
+                                </div>
+                                <ArrowRight className="w-3.5 h-3.5 text-[#3e8914]" />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="relative" ref={insightsRef}>
+                <button
+                  onClick={() => {
+                    setInsightsOpen(!insightsOpen);
+                    setMoreOpen(false);
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-2 whitespace-nowrap transition ${
+                    activePage === 'gallery' || activePage === 'blogs'
+                      ? 'bg-white/15 text-white'
+                      : 'hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <span>Insights</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${insightsOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {insightsOpen && (
+                  <div className="absolute left-0 top-full mt-2 w-52 bg-white border border-neutral-300 shadow-xl z-50 text-[#181c18]">
+                    <div className="px-4 py-2 bg-neutral-100 border-b border-neutral-200 text-[10px] uppercase tracking-[0.2em] font-bold text-[#3e8914]">
+                      Insights
+                    </div>
+                    <div className="divide-y divide-neutral-200">
+                      <button
+                        onClick={() => {
+                          setInsightsOpen(false);
+                          onNavigatePage('gallery');
+                        }}
+                        className="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-neutral-50 text-xs font-bold uppercase tracking-wider"
+                      >
+                        <span>Gallery</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#3e8914]" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setInsightsOpen(false);
+                          onNavigatePage('blogs');
+                        }}
+                        className="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-neutral-50 text-xs font-bold uppercase tracking-wider"
+                      >
+                        <span>Blogs</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#3e8914]" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
 
-          {/* Search Bar matching the design (Pill shape) */}
-          <div className="flex-1 max-w-md hidden md:block">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                <Search className="w-4 h-4" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search fresh broccoli, kits, seeds..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-sm bg-[#EFEAD8]/80 text-[#1E3A27] placeholder-stone-400 rounded-full border border-stone-200/80 focus:outline-none focus:ring-2 focus:ring-[#366D44] focus:bg-white transition-all shadow-inner"
-              />
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm('')}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-stone-400 hover:text-stone-700"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
+          {/* Right Action Pair */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setSearchOpen(!searchOpen)}
+              className={`p-2 border transition ${
+                searchOpen
+                  ? 'bg-white text-[#181c18] border-white'
+                  : 'border-white/25 text-white hover:bg-white/10'
+              }`}
+              aria-label="Toggle Search"
+              title="Search Products"
+            >
+              <Search className="w-4 h-4" />
+            </button>
 
-          {/* Actions: Track Order & Cart */}
-          <div className="flex items-center gap-3">
-            {/* Track Order Button */}
+            <a
+              href="http://localhost:5174"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 text-white/90 hover:bg-white/10 text-xs font-medium transition"
+              title="Open Admin Console"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Admin</span>
+            </a>
+
             <button
               onClick={onOpenTracker}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#2B332C] bg-[#EFEAD8] hover:bg-[#E4DDCA] rounded-full border border-stone-300/60 transition"
-              title="Track your order status"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 border border-white/30 bg-black/25 hover:bg-white/15 text-white text-xs font-medium transition"
             >
-              <Truck className="w-3.5 h-3.5 text-[#366D44]" />
+              <Truck className="w-3.5 h-3.5" />
               <span>Track Order</span>
             </button>
 
-            {/* Cart Drawer Trigger */}
             <button
               onClick={onOpenCart}
-              className="relative flex items-center gap-2 bg-[#1E3A27] hover:bg-[#284E34] text-white px-4 py-2 rounded-full shadow-sm hover:shadow transition group"
-              aria-label="View Shopping Cart"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-neutral-100 text-[#181c18] text-xs font-semibold transition"
+              aria-label="View Bag"
             >
-              <ShoppingBag className="w-4 h-4 text-[#A3D977] group-hover:scale-110 transition-transform" />
-              <span className="text-xs font-semibold hidden sm:inline">Cart</span>
-              {cartCount > 0 && (
-                <span className="bg-[#C86446] text-white text-[11px] font-bold px-2 py-0.5 rounded-full animate-pulse">
-                  {cartCount}
-                </span>
-              )}
+              <ShoppingBag className="w-3.5 h-3.5 text-[#3e8914]" />
+              <span>Bag ({cartCount})</span>
             </button>
 
-            {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-stone-700 hover:text-black rounded-lg"
+              className="lg:hidden p-2 border border-white/25 text-white"
+              aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Bar */}
-        <div className="md:hidden pb-3">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-stone-400" />
-            <input
-              type="text"
-              placeholder="Search microgreens, kits..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-sm bg-[#EFEAD8] text-[#1E3A27] rounded-full border border-stone-200"
-            />
-          </div>
-        </div>
+        {/* Expandable Search Bar */}
+        {searchOpen && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (onSearchSubmit) onSearchSubmit();
+            }}
+            className="pb-4 pt-2 flex gap-2 border-t border-white/15"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-[#3e8914]" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search microgreens, kits, seeds, food products..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 text-xs bg-white border border-neutral-300 text-[#181c18] placeholder-neutral-400 focus:outline-none"
+              />
+            </div>
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="px-4 py-2 bg-white text-[#181c18] text-xs uppercase tracking-wider font-semibold"
+              >
+                Clear
+              </button>
+            )}
+          </form>
+        )}
 
-        {/* Mobile Navigation Dropdown */}
+        {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-stone-200 space-y-2 bg-[#F7F5EE]">
-            <button 
-              onClick={() => { setActiveCategory('All'); setMobileMenuOpen(false); }}
-              className="block w-full text-left px-3 py-2 text-sm font-medium text-stone-800 hover:bg-[#EFEAD8] rounded-lg"
+          <div className="lg:hidden py-4 border-t border-white/15 space-y-2 bg-[#181c18] text-white max-h-[75vh] overflow-y-auto px-1">
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigateHome();
+              }}
+              className="block w-full text-left px-3 py-2 text-xs uppercase tracking-wider font-semibold border border-white/20 bg-white/10"
             >
-              Shop All
+              Home
             </button>
-            <button 
-              onClick={() => { setActiveCategory('Live Microgreens'); setMobileMenuOpen(false); }}
-              className="block w-full text-left px-3 py-2 text-sm font-medium text-stone-800 hover:bg-[#EFEAD8] rounded-lg"
-            >
-              Live Microgreen Trays
-            </button>
-            <button 
-              onClick={() => { setActiveCategory('Grow Kits'); setMobileMenuOpen(false); }}
-              className="block w-full text-left px-3 py-2 text-sm font-medium text-stone-800 hover:bg-[#EFEAD8] rounded-lg"
-            >
-              Indoor Grow Kits
-            </button>
-            <button 
-              onClick={() => { setActiveCategory('Organic Seeds'); setMobileMenuOpen(false); }}
-              className="block w-full text-left px-3 py-2 text-sm font-medium text-stone-800 hover:bg-[#EFEAD8] rounded-lg"
-            >
-              Heirloom Seeds
-            </button>
-            <button 
-              onClick={() => { onOpenTracker(); setMobileMenuOpen(false); }}
-              className="block w-full text-left px-3 py-2 text-sm font-medium text-emerald-800 hover:bg-[#EFEAD8] rounded-lg"
-            >
-              Track Order Status
-            </button>
+
+            <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/70 pt-2 px-1">
+              Prioritized Categories
+            </div>
+            {prioritizedCategories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => handleCategoryClick(cat.name)}
+                className="block w-full text-left px-3 py-2 text-xs font-semibold hover:bg-white/10 border border-white/10"
+              >
+                {cat.name}
+              </button>
+            ))}
+
+            {moreCategories.length > 0 && (
+              <>
+                <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/70 pt-2 px-1">
+                  More Categories
+                </div>
+                {moreCategories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => handleCategoryClick(cat.name)}
+                    className="block w-full text-left px-3 py-2 text-xs font-medium hover:bg-white/10 border border-white/10"
+                  >
+                    {cat.name}
+                  </button>
+                ))}
+              </>
+            )}
+
+            <div className="grid grid-cols-3 gap-2 pt-2">
+              <button
+                onClick={() => { setMobileMenuOpen(false); onNavigatePage('gallery'); }}
+                className="px-3 py-2 text-[11px] uppercase tracking-wider font-semibold border border-white/20 text-center"
+              >
+                Gallery
+              </button>
+              <button
+                onClick={() => { setMobileMenuOpen(false); onNavigatePage('blogs'); }}
+                className="px-3 py-2 text-[11px] uppercase tracking-wider font-semibold border border-white/20 text-center"
+              >
+                Blogs
+              </button>
+              <button
+                onClick={() => { setMobileMenuOpen(false); onOpenTracker(); }}
+                className="px-3 py-2 text-[11px] uppercase tracking-wider font-semibold bg-white text-[#181c18] text-center"
+              >
+                Track
+              </button>
+            </div>
           </div>
         )}
       </div>

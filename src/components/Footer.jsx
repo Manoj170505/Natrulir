@@ -1,137 +1,155 @@
 import React from 'react';
-import { Leaf, Mail, ShieldCheck, Heart, LayoutDashboard, ArrowRight } from 'lucide-react';
+import { LayoutDashboard, MessageCircle, Mail } from 'lucide-react';
+import { CONTACT } from '../constants/contact';
+import { InstagramIcon, YouTubeIcon } from './SocialIcons';
+import logoIcon from '../assets/logo-icon.png';
+import logoWordmarkDark from '../assets/logo-wordmark-dark.png';
 
-export default function Footer({ onSelectCategory, onOpenTracker }) {
+export default function Footer({ categories = [], onSelectCategory, onOpenTracker, onNavigatePage }) {
+  const microgreensCategories = categories.filter((c) => (c.segment || 'Microgreens') === 'Microgreens');
+  const foodCategories = categories.filter((c) => c.segment === 'Food Products');
+
   return (
-    <footer className="bg-[#1E3A27] text-white pt-16 pb-12 border-t border-[#2B5737]">
+    <footer className="bg-neutral-50 text-[#181c18] pt-12 pb-8 border-t border-neutral-200 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
-          
-          {/* Brand Col */}
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-neutral-200">
+          {/* Brand Col with Uploaded Logo */}
+          <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-[#A3D977] text-[#1E3A27] flex items-center justify-center font-bold">
-                <Leaf className="w-5 h-5 fill-current" />
-              </div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-white">
-                Natrulir <span className="text-[#A3D977] italic font-normal text-xl">Greens</span>
-              </span>
+              <img src={logoIcon} alt="Natrulir emblem" className="h-9 w-9 object-contain" />
+              <img src={logoWordmarkDark} alt="Natrulir" className="h-7 w-auto object-contain" />
             </div>
-            <p className="text-xs text-stone-300 leading-relaxed max-w-sm">
-              Cultivating peak living microgreens, indoor sprouting kits, and organic non-GMO heirloom seeds harvested fresh daily for pure vitality and culinary delight.
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Fresh microgreens, growing kits, seeds, workshops, and natural food products.
             </p>
-            <div className="pt-2 flex items-center gap-3">
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#A3D977] bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                <ShieldCheck className="w-3.5 h-3.5" /> 100% Certified Organic
-              </span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-stone-300 bg-white/10 px-3 py-1 rounded-full border border-white/15">
-                Zero Plastic Soil Trays
-              </span>
-            </div>
+            <a
+              href="http://localhost:5174"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white bg-[#181c18] hover:bg-[#3e8914] px-3 py-1.5 font-bold transition"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" /> Admin Console
+            </a>
           </div>
 
-          {/* Quick Shop Links */}
+          {/* 1. Microgreens */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#A3D977]">
-              Living Shop
+            <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#3e8914]">
+              1. Microgreens
             </h4>
-            <ul className="space-y-2 text-xs text-stone-300">
+            <ul className="space-y-2 text-xs text-neutral-600">
+              {microgreensCategories.map((cat) => (
+                <li key={cat.id}>
+                  <button
+                    onClick={() => onSelectCategory(cat.name)}
+                    className="hover:text-[#3e8914] transition text-left"
+                  >
+                    {cat.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 2. Food Products */}
+          <div className="space-y-3">
+            <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#3e8914]">
+              2. Food Products
+            </h4>
+            <ul className="space-y-2 text-xs text-neutral-600">
+              {foodCategories.map((cat) => (
+                <li key={cat.id}>
+                  <button
+                    onClick={() => onSelectCategory(cat.name)}
+                    className="hover:text-[#3e8914] transition text-left"
+                  >
+                    {cat.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 3. Insights */}
+          <div className="space-y-3">
+            <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#3e8914]">
+              3. Insights
+            </h4>
+            <ul className="space-y-2 text-xs text-neutral-600">
               <li>
-                <button onClick={() => onSelectCategory('Live Microgreens')} className="hover:text-white transition">
-                  Live Microgreen Trays
+                <button onClick={() => onNavigatePage('gallery')} className="hover:text-[#3e8914] transition text-left">
+                  Gallery
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectCategory('Grow Kits')} className="hover:text-white transition">
-                  Ceramic Grow Kits
+                <button onClick={() => onNavigatePage('blogs')} className="hover:text-[#3e8914] transition text-left">
+                  Blogs
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectCategory('Organic Seeds')} className="hover:text-white transition">
-                  Heirloom Seed Packs
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('Superfood Blends')} className="hover:text-white transition">
-                  Freeze-Dried Powders
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('Accessories')} className="hover:text-white transition">
-                  Botanical Accessories
+                <button onClick={onOpenTracker} className="hover:text-[#3e8914] transition text-left">
+                  Track Order Status
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Customer Service & Tracking */}
+          {/* Contact Details */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#A3D977]">
-              Customer Care
+            <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#3e8914]">
+              Contact Us
             </h4>
-            <ul className="space-y-2 text-xs text-stone-300">
+            <ul className="space-y-2.5 text-xs text-[#181c18]">
               <li>
-                <button onClick={onOpenTracker} className="hover:text-[#A3D977] font-medium transition text-left">
-                  Track Delivery Status
-                </button>
-              </li>
-              <li><a href="#benefits" className="hover:text-white transition">Nutrition Science (40x)</a></li>
-              <li><a href="#gallery" className="hover:text-white transition">Inspiration & Recipes</a></li>
-              <li><span className="text-stone-400">Fresh Harvest Guarantee</span></li>
-              <li>
-                <a 
-                  href="http://localhost:5174" 
-                  target="_blank" 
+                <a
+                  href={CONTACT.whatsappUrl}
+                  target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#A3D977] hover:underline pt-1"
+                  className="inline-flex items-center gap-2 hover:text-[#3e8914] transition"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5" /> Staff / Admin Portal
+                  <MessageCircle className="w-4 h-4 text-[#3e8914] shrink-0" />
+                  <span>{CONTACT.whatsappNumber}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CONTACT.emailUrl}
+                  className="inline-flex items-center gap-2 hover:text-[#3e8914] transition break-all"
+                >
+                  <Mail className="w-4 h-4 text-[#3e8914] shrink-0" />
+                  <span>{CONTACT.email}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CONTACT.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-[#3e8914] transition"
+                >
+                  <InstagramIcon className="w-4 h-4 text-[#3e8914] shrink-0" />
+                  <span>@{CONTACT.instagramId}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CONTACT.youtubeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-[#3e8914] transition"
+                >
+                  <YouTubeIcon className="w-4 h-4 text-[#3e8914] shrink-0" />
+                  <span>YouTube Channel</span>
                 </a>
               </li>
             </ul>
           </div>
-
-          {/* Newsletter Box */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#A3D977]">
-              Fresh Harvest Updates
-            </h4>
-            <p className="text-[11px] text-stone-300">
-              Subscribe for weekly harvest schedules, living recipe guides, and 10% off your first live tray.
-            </p>
-            <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to harvest updates!'); }} className="space-y-2">
-              <input
-                type="email"
-                required
-                placeholder="Your email address"
-                className="w-full px-3.5 py-2 text-xs bg-white/10 rounded-xl border border-white/20 text-white placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-[#A3D977]"
-              />
-              <button
-                type="submit"
-                className="w-full py-2 rounded-xl bg-[#A3D977] hover:bg-[#8ec760] text-[#1E3A27] text-xs font-bold transition flex items-center justify-center gap-1.5"
-              >
-                <span>Join The Green Club</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </form>
-          </div>
-
         </div>
 
-        {/* Bottom copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-400 gap-4">
-          <p>© {new Date().getFullYear()} Natrulir Organic Microgreens Co. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <span>Privacy Policy</span>
-            <span>•</span>
-            <span>Terms of Harvest</span>
-            <span>•</span>
-            <span>Sustainably Grown Indoors</span>
-          </div>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-3">
+          <p>© {new Date().getFullYear()} Natrulir Microgreens. All rights reserved.</p>
+          <span>WhatsApp: {CONTACT.whatsappNumber} • {CONTACT.email}</span>
         </div>
-
       </div>
     </footer>
   );

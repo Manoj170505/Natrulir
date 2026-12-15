@@ -1,138 +1,268 @@
 import React from 'react';
-import { ArrowRight, Sparkles, ShieldCheck, HeartPulse, Sprout } from 'lucide-react';
+import { ArrowRight, Sprout, ShoppingBag, BookOpen, MessageCircle, Mail } from 'lucide-react';
+import { CONTACT } from '../constants/contact';
+import { InstagramIcon, YouTubeIcon } from './SocialIcons';
+import homeBg from '../assets/home-bg.jpg';
 
-export default function Hero({ onShopClick, onSelectCategory }) {
-  const exploreCards = [
-    {
-      title: "Live Trays",
-      subtitle: "Peak Living Nutrition",
-      category: "Live Microgreens",
-      image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-      title: "Indoor Kits",
-      subtitle: "Ceramic Self-Watering",
-      category: "Grow Kits",
-      image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-      title: "Super Seeds",
-      subtitle: "98% Germination Purity",
-      category: "Organic Seeds",
-      image: "https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?auto=format&fit=crop&w=600&q=80"
-    },
-    {
-      title: "Super Powders",
-      subtitle: "Freeze-Dried Essence",
-      category: "Superfood Blends",
-      image: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80"
-    }
-  ];
+export default function Hero({
+  categories = [],
+  featuredProducts = [],
+  onSelectCategory,
+  onQuickView,
+  onNavigatePage
+}) {
+  const microgreensCategories = categories.filter((c) => (c.segment || 'Microgreens') === 'Microgreens');
+  const foodCategories = categories.filter((c) => c.segment === 'Food Products');
+  const firstMicrogreen = microgreensCategories[0]?.name || categories[0]?.name || 'Fresh Greens';
+  const firstFood = foodCategories[0]?.name || 'Vegetables and fruits';
 
   return (
-    <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Main Hero Card (Large Banner matching screenshot) */}
-        <div className="lg:col-span-8 relative rounded-3xl overflow-hidden shadow-2xl min-h-[460px] md:min-h-[520px] flex flex-col justify-between p-8 sm:p-12 text-white group">
-          
-          {/* Background Image with rich organic microgreen photography */}
-          <div 
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-            style={{ 
-              backgroundImage: `url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1600&q=80')` 
-            }}
-          />
-          
-          {/* Subtle Deep Emerald & Warm Vignette Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d2214]/90 via-[#132c1c]/75 to-black/40" />
+    <div className="bg-white">
+      {/* BAND 1: Full-Bleed Home Hero with Light Frosted Card Overlay (no green shade wash) */}
+      <section className="relative min-h-[580px] lg:min-h-[650px] flex items-center border-b border-neutral-200 overflow-hidden pt-24 pb-14">
+        <img
+          src={homeBg}
+          alt="Natrulir Microgreens Seed Pack, Vegetable Seeds, and Healthy Snacks"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
 
-          {/* Top Brand Micro Badge */}
-          <div className="relative z-10 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold text-[#A3D977] border border-white/20">
-              <Sprout className="w-3.5 h-3.5" /> 100% Certified Organic & Non-GMO
-            </span>
-          </div>
+        {/* Subtle light left fade for readability without green tinting */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white/75 via-white/25 to-transparent" />
 
-          {/* Hero Content */}
-          <div className="relative z-10 max-w-xl my-auto py-6">
-            <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal leading-[1.15] text-white tracking-tight">
-              Living <span className="italic font-light text-[#A3D977]">Microgreens</span> for a greener, vital life
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 bg-white/90 backdrop-blur-md border border-neutral-200 p-7 sm:p-10 space-y-5 shadow-lg">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-neutral-100 border border-neutral-200 text-[10px] uppercase tracking-[0.22em] font-bold text-[#3e8914]">
+              <Sprout className="w-3.5 h-3.5" />
+              <span>Natrulir Microgreens</span>
+            </div>
+
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#181c18] leading-[1.1] tracking-tight">
+              Fresh Microgreens & Pure Food Products
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-stone-200 font-normal leading-relaxed max-w-md">
-              Bioactive living greens, heirloom sprouting seeds, and ceramic self-watering kits harvested daily at peak vitality.
+
+            <p className="text-sm text-neutral-600 leading-relaxed">
+              Living greens, home growing kits, high-germination seeds, workshops, subscription plans, and farm-fresh food products — organized cleanly page by page.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="pt-1 flex flex-wrap items-center gap-3">
               <button
-                onClick={onShopClick}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#EFEAD8] hover:bg-white text-[#1E3A27] font-semibold text-sm tracking-wide shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 active:translate-y-0"
+                onClick={() => onSelectCategory(firstMicrogreen)}
+                className="inline-flex items-center gap-2.5 px-6 py-3 bg-[#181c18] hover:bg-[#3e8914] text-white text-xs uppercase tracking-[0.16em] font-semibold transition"
               >
-                <span>Shop now</span>
-                <ArrowRight className="w-4 h-4 text-[#1E3A27]" />
+                <span>Explore Microgreens</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => onSelectCategory(firstFood)}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-neutral-100 text-[#181c18] border border-neutral-300 text-xs uppercase tracking-[0.16em] font-semibold transition"
+              >
+                <span>Food Products</span>
               </button>
 
               <a
-                href="#benefits"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-black/30 hover:bg-black/40 text-stone-200 backdrop-blur-sm text-sm font-medium border border-white/20 transition"
+                href={CONTACT.whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#3e8914] hover:bg-[#181c18] text-white text-xs uppercase tracking-[0.14em] font-semibold transition"
               >
-                <HeartPulse className="w-4 h-4 text-[#A3D977]" />
-                <span>Explore 40x Nutrients</span>
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp</span>
               </a>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Glassmorphic Stat Pill in bottom right (matching screenshot design) */}
-          <div className="relative z-10 self-end">
-            <div className="glass-dark rounded-2xl p-4 sm:p-5 border border-white/20 text-white max-w-[210px] shadow-2xl">
-              <div className="flex items-center justify-between text-xs text-stone-300 mb-1">
-                <span>Natural. Organic.</span>
-                <ShieldCheck className="w-4 h-4 text-[#A3D977]" />
+      {/* Hairline Section Marker 01 */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative flex items-center justify-center py-8">
+        <div className="w-full h-[1px] bg-neutral-200" />
+        <span className="absolute bg-white border border-neutral-300 w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold text-[#181c18]">
+          01
+        </span>
+      </div>
+
+      {/* BAND 2: Segment & Category Directory (Clean Light Surfaces) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          {/* Segment 1: Microgreens */}
+          <div className="bg-white border border-neutral-200 p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.22em] font-bold text-[#3e8914]">
+                  Product Segment 01
+                </span>
+                <Sprout className="w-4 h-4 text-[#3e8914]" />
               </div>
-              <p className="text-[11px] text-stone-300/80 leading-tight">
-                Sustainable. Zero Chemical.
+              <h2 className="font-serif text-3xl font-bold text-[#181c18] mt-1">
+                Microgreens
+              </h2>
+              <p className="text-xs text-neutral-600 mt-1">
+                Select any category below to open its dedicated page.
               </p>
-              <div className="mt-2 text-3xl font-serif font-bold text-[#A3D977] flex items-baseline gap-1">
-                40x
-                <span className="text-xs font-sans font-normal text-stone-300">Nutrients</span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-6">
+                {microgreensCategories.map((cat, idx) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => onSelectCategory(cat.name)}
+                    className="flex items-center justify-between px-4 py-3 border border-neutral-200 bg-neutral-50 hover:bg-[#181c18] hover:text-white hover:border-[#181c18] text-left transition group"
+                  >
+                    <div>
+                      <span className="text-[10px] font-mono text-[#3e8914] group-hover:text-white/70 mr-2">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-xs font-bold">{cat.name}</span>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#3e8914] group-hover:text-white" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Segment 2: Food Products */}
+          <div className="bg-neutral-50 border border-neutral-200 p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.22em] font-bold text-[#3e8914]">
+                  Product Segment 02
+                </span>
+                <ShoppingBag className="w-4 h-4 text-[#3e8914]" />
+              </div>
+              <h2 className="font-serif text-3xl font-bold text-[#181c18] mt-1">
+                Food Products
+              </h2>
+              <p className="text-xs text-neutral-600 mt-1">
+                Select any category below to open its dedicated page.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-6">
+                {foodCategories.map((cat, idx) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => onSelectCategory(cat.name)}
+                    className="flex items-center justify-between px-4 py-3 border border-neutral-200 bg-white hover:bg-[#181c18] hover:text-white hover:border-[#181c18] text-left transition group"
+                  >
+                    <div>
+                      <span className="text-[10px] font-mono text-[#3e8914] group-hover:text-white/70 mr-2">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-xs font-bold">{cat.name}</span>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#3e8914] group-hover:text-white" />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Right Side Explorer Column (Matching the 4 mini cards on the right of design) */}
-        <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-4">
-          {exploreCards.map((card, idx) => (
-            <div
-              key={idx}
-              onClick={() => onSelectCategory(card.category)}
-              className="relative rounded-2xl overflow-hidden shadow-md cursor-pointer group h-36 sm:h-44 lg:h-[120px] transition transform hover:-translate-y-1"
-            >
-              {/* Card Image */}
-              <img
-                src={card.image}
-                alt={card.title}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+      {/* Featured Products */}
+      {featuredProducts.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+          <div className="flex items-end justify-between mb-6 pb-3 border-b border-neutral-200">
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.22em] font-bold text-[#3e8914]">
+                Featured Selection
+              </span>
+              <h2 className="font-serif text-2xl font-bold text-[#181c18]">Highlighted Products</h2>
+            </div>
+          </div>
 
-              {/* Card Overlay Text */}
-              <div className="absolute inset-0 p-3 sm:p-4 flex flex-col justify-end text-white">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[#A3D977]">
-                  Explore
-                </span>
-                <h3 className="font-serif text-base sm:text-lg font-semibold leading-tight text-white group-hover:text-[#A3D977] transition">
-                  {card.title}
-                </h3>
-                <span className="text-[11px] text-stone-300 line-clamp-1">
-                  {card.subtitle}
-                </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featuredProducts.slice(0, 3).map((product) => (
+              <div
+                key={product.id}
+                onClick={() => onQuickView && onQuickView(product)}
+                className="bg-white border border-neutral-200 hover:border-[#3e8914] p-5 cursor-pointer transition"
+              >
+                <div className="aspect-[4/3] bg-neutral-100 border border-neutral-200 mb-3 overflow-hidden">
+                  <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                </div>
+                <span className="text-[10px] uppercase tracking-wider font-bold text-[#3e8914]">{product.category}</span>
+                <h3 className="font-serif text-lg font-bold text-[#181c18] mt-1">{product.name}</h3>
+                <div className="mt-2 font-serif text-base font-bold text-[#181c18]">
+                  ₹{parseFloat(product.price).toFixed(2)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Hairline Section Marker 02 */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative flex items-center justify-center py-6">
+        <div className="w-full h-[1px] bg-neutral-200" />
+        <span className="absolute bg-white border border-neutral-300 w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold text-[#181c18]">
+          02
+        </span>
+      </div>
+
+      {/* BAND 3: Insights (Gallery & Blogs) + Official Channels */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div
+            onClick={() => onNavigatePage('gallery')}
+            className="bg-white border border-neutral-200 hover:border-[#3e8914] p-6 cursor-pointer transition flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#3e8914]">Insights</span>
+                <BookOpen className="w-4 h-4 text-[#3e8914]" />
+              </div>
+              <h3 className="font-serif text-2xl font-bold text-[#181c18] mt-1">Gallery</h3>
+              <p className="text-xs text-neutral-600 mt-2">
+                View photos from our harvests, grow setups, and food products.
+              </p>
+            </div>
+            <span className="mt-5 text-[11px] uppercase tracking-wider font-bold text-[#3e8914]">
+              Open Gallery →
+            </span>
+          </div>
+
+          <div
+            onClick={() => onNavigatePage('blogs')}
+            className="bg-white border border-neutral-200 hover:border-[#3e8914] p-6 cursor-pointer transition flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#3e8914]">Insights</span>
+                <BookOpen className="w-4 h-4 text-[#3e8914]" />
+              </div>
+              <h3 className="font-serif text-2xl font-bold text-[#181c18] mt-1">Blogs</h3>
+              <p className="text-xs text-neutral-600 mt-2">
+                Read guides on microgreens cultivation, nutrition, and natural food living.
+              </p>
+            </div>
+            <span className="mt-5 text-[11px] uppercase tracking-wider font-bold text-[#3e8914]">
+              Read Blogs →
+            </span>
+          </div>
+
+          <div className="bg-neutral-50 border border-neutral-200 p-6 flex flex-col justify-between">
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#3e8914]">Connect Directly</span>
+              <h3 className="font-serif text-2xl font-bold text-[#181c18] mt-1">Natrulir Channels</h3>
+              <div className="mt-3 space-y-2 text-xs text-[#181c18]">
+                <a href={CONTACT.whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-[#3e8914] font-semibold">
+                  <MessageCircle className="w-3.5 h-3.5 text-[#3e8914]" /> WhatsApp: {CONTACT.whatsappNumber}
+                </a>
+                <a href={CONTACT.emailUrl} className="flex items-center gap-2 hover:text-[#3e8914]">
+                  <Mail className="w-3.5 h-3.5 text-[#3e8914]" /> {CONTACT.email}
+                </a>
+                <a href={CONTACT.instagramUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-[#3e8914]">
+                  <InstagramIcon className="w-3.5 h-3.5 text-[#3e8914]" /> @{CONTACT.instagramId}
+                </a>
+                <a href={CONTACT.youtubeUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-[#3e8914]">
+                  <YouTubeIcon className="w-3.5 h-3.5 text-[#3e8914]" /> YouTube Channel
+                </a>
               </div>
             </div>
-          ))}
+          </div>
         </div>
-
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
